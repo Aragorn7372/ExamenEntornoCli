@@ -1,0 +1,38 @@
+.grabar-boton{
+  background-color: #22c55e;
+  color: white;
+  padding: 12px 32px;
+  border-radius: 12px;
+  border: none;
+  font-weight: 700;
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);
+}
+.boton-borrar{
+  background-color: #dc2626;
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+.boton-modal{
+  background-color: #570df8;
+  color: white;
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+.boton-cerrar-modal{
+  background-color: transparent;
+  color: #570df8;
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: 2px solid #570df8;
+  font-weight: 600;
+  cursor: pointer;
+}

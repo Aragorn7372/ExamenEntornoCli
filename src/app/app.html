@@ -1,0 +1,335 @@
+<div class="min-h-screen bg-gradient-to-br from-base-100 via-base-200 to-base-300 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="container mx-auto max-w-7xl">
+    <!-- header -->
+    <div class="text-center mb-12 fade-in">
+      <h1 class="text-5xl font-extrabold text-gradient mb-3">Kilometraje-Dietas</h1>
+    </div>
+
+    <div class="card bg-base-100 shadow-xl fade-in">
+      <div class="card-body p-8">
+        <form [formGroup]="desplazamientoForm">
+          <!-- Formulario -->
+          <div class="mb-8">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+              Datos Personales
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Nombre -->
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text font-semibold text-base">Nombre completo *</span>
+                </label>
+                <input type="text" placeholder="Introduce tu nombre"
+                       class="input input-bordered transition-all duration-300 focus:ring-2 focus:ring-primary"
+                       [class.input-error]="f['nombre'].touched && f['nombre'].invalid"
+                       [class.input-success]="f['nombre'].valid && f['nombre'].value"
+                       formControlName="nombre"
+                       maxlength="100" />
+                <label class="label" *ngIf="f['nombre'].touched && f['nombre'].invalid">
+                  <span class="label-text-alt text-error font-medium">El nombre debe tener entre 2 y 100 caracteres</span>
+                </label>
+                <label class="label" *ngIf="f['nombre'].valid && f['nombre'].value">
+                  <span class="label-text-alt text-success">✓ Nombre válido</span>
+                </label>
+              </div>
+
+              <!-- DNI -->
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text font-semibold text-base">DNI *</span>
+                </label>
+                <input type="text" placeholder="12345678A"
+                       class="input input-bordered transition-all duration-300 focus:ring-2 focus:ring-primary"
+                       [class.input-error]="f['dni'].touched && f['dni'].invalid"
+                       [class.input-success]="f['dni'].valid && f['dni'].value"
+                       formControlName="dni"
+                       maxlength="9" />
+                <label class="label" *ngIf="f['dni'].touched && f['dni'].invalid">
+                  <span class="label-text-alt text-error font-medium">DNI inválido (formato: 8 números + letra)</span>
+                </label>
+                <label class="label" *ngIf="f['dni'].valid && f['dni'].value">
+                  <span class="label-text-alt text-success">✓ DNI válido</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Horas -->
+          <div class="mb-8">
+            <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+              Horario de Desplazamiento
+            </h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <!-- Hora inicio -->
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text font-semibold text-base">Hora de inicio *</span>
+                </label>
+                <input type="time"
+                       class="input input-bordered transition-all duration-300 focus:ring-2 focus:ring-primary"
+                       formControlName="horaInicio" />
+              </div>
+
+              <!-- Hora final -->
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text font-semibold text-base">Hora final *</span>
+                </label>
+                <input type="time"
+                       class="input input-bordered transition-all duration-300 focus:ring-2 focus:ring-primary"
+                       [class.input-error]="f['horaFinal'].value && !horasValidas"
+                       [class.input-success]="horasValidas"
+                       formControlName="horaFinal" />
+                <label class="label" *ngIf="f['horaFinal'].value && !horasValidas">
+                  <span class="label-text-alt text-error font-medium">La hora final debe ser mayor a la de inicio</span>
+                </label>
+              </div>
+
+              <!-- Horas calculadas -->
+              <div class="form-control" *ngIf="horasValidas">
+                <label class="label">
+                  <span class="label-text font-semibold text-base">Horas totales</span>
+                </label>
+                <div class="input input-bordered input-success bg-success/10 font-bold text-lg flex items-center">
+                  {{ horas.toFixed(2) }} horas
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider my-8">
+            <span class="text-lg font-semibold">Datos del desplazamiento</span>
+          </div>
+
+          <!-- Formulario desplazamiento -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Fecha -->
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-semibold text-base">Fecha (DD/MM/AAAA) *</span>
+              </label>
+              <input type="text" placeholder="01/01/2026"
+                     class="input input-bordered transition-all duration-300 focus:ring-2 focus:ring-primary"
+                     [class.input-error]="f['fecha'].touched && f['fecha'].invalid"
+                     [class.input-success]="f['fecha'].valid && f['fecha'].value"
+                     formControlName="fecha" />
+              <label class="label" *ngIf="f['fecha'].touched && f['fecha'].invalid">
+                <span class="label-text-alt text-error font-medium">Formato: DD/MM/AAAA</span>
+              </label>
+              <label class="label" *ngIf="f['fecha'].valid && f['fecha'].value">
+                <span class="label-text-alt text-success">Fecha válida</span>
+              </label>
+            </div>
+
+            <!-- Ciudad -->
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-semibold text-base">Ciudad *</span>
+              </label>
+              <select class="select input-premium"
+                      [class.select-success]="f['ciudad'].valid && f['ciudad'].value"
+                      formControlName="ciudad">
+                <option value="" disabled selected>Selecciona una ciudad</option>
+                <option *ngFor="let ciudad of ciudades" [value]="ciudad.ciudad">
+                  {{ ciudad.ciudad }}
+                </option>
+              </select>
+            </div>
+
+            <!-- Kilómetros -->
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-semibold text-base">Kilómetros</span>
+              </label>
+              <div class="input input-bordered bg-base-200 font-bold text-lg flex items-center gap-2">
+                {{ kmActual }} km
+              </div>
+            </div>
+          </div>
+
+          <!-- Boton añadir -->
+          <div class="flex justify-end">
+            <button type="button"
+                    class="btn btn-primary btn-lg gap-2 hover:scale-105 transition-transform shadow-lg"
+                    style="background-color: #570df8; color: white; border: none;"
+                    [disabled]="!botonAniadirActivo()"
+                    (click)="aniadirDesplazamiento()">
+              Añadir Desplazamiento
+            </button>
+          </div>
+        </form>
+
+        <div class="divider my-8" *ngIf="desplazamientos.length > 0">
+          <span class="text-lg font-semibold">Desplazamientos registrados</span>
+        </div>
+
+        <!-- Tabla  -->
+        <div class="overflow-x-auto rounded-xl border border-base-300" *ngIf="desplazamientos.length > 0">
+          <table class="table table-zebra w-full">
+            <thead class="bg-gradient-to-r from-primary/10 to-secondary/10">
+            <tr>
+              <th class="font-bold">Fecha</th>
+              <th class="font-bold">Ciudad</th>
+              <th class="font-bold">KM</th>
+              <th class="font-bold">Acción</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let desp of desplazamientos; let i = index">
+              <td>{{ desp.fecha }}</td>
+              <td>{{ desp.ciudad }}</td>
+              <td>{{ desp.km }} km</td>
+              <td>
+                <button type="button"
+                        style="background-color: #dc2626; color: white; padding: 8px 16px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer;"
+                        (click)="eliminarDesplazamiento(i)">
+                  Borrar
+                </button>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Totales -->
+        <div class="flex flex-col md:flex-row justify-end gap-4 mt-6" *ngIf="desplazamientos.length > 0">
+          <div class="bg-base-200 rounded-lg px-6 py-3 flex items-center gap-2">
+            <span class="font-semibold text-base">Kilómetros Totales:</span>
+            <span class="font-bold text-lg text-primary">{{ kmTotales }} km</span>
+          </div>
+          <div class="bg-base-200 rounded-lg px-6 py-3 flex items-center gap-2">
+            <span class="font-semibold text-base">Importe Total:</span>
+            <span class="font-bold text-lg text-success">{{ importeTotal.toFixed(2) }} €</span>
+          </div>
+        </div>
+
+        <!-- Mensaje si no hay desplazamientos -->
+        <div *ngIf="desplazamientos.length === 0" class="alert alert-info shadow-lg mt-8">
+          <span class="font-medium">No hay desplazamientos registrados. Completa el formulario para añadir uno.</span>
+        </div>
+
+        <!-- Botón Grabar -->
+        <div class="flex justify-center mt-12" *ngIf="desplazamientos.length > 0">
+          <button type="button"
+                  style="background-color: #22c55e; color: white; padding: 12px 32px; border-radius: 12px; border: none; font-weight: 700; font-size: 1.1rem; cursor: pointer; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.4);"
+                  (click)="intentarGrabar()">
+            Grabar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de error -->
+    <dialog id="modal_error" class="modal">
+      <div class="modal-box">
+        <h3 class="font-bold text-2xl mb-4" style="color: #dc2626;">⚠️ Errores de Validación</h3>
+
+        <div class="py-4">
+          <p class="mb-4 text-base-content/70">Por favor, corrige los siguientes errores antes de continuar:</p>
+          <ul class="list-disc list-inside space-y-2">
+            <li *ngFor="let error of erroresValidacion" class="text-error font-medium">
+              {{ error }}
+            </li>
+          </ul>
+        </div>
+
+        <div class="modal-action">
+          <form method="dialog">
+            <button type="submit"
+                    style="background-color: #dc2626; color: white; padding: 10px 24px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer;">
+              Entendido
+            </button>
+          </form>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button>cerrar</button>
+      </form>
+    </dialog>
+
+    <!-- Modal de grabar -->
+    <dialog id="modal_grabar" class="modal">
+      <div class="modal-box max-w-4xl">
+        <h3 class="font-bold text-2xl mb-6 text-gradient">Dietas y pagos</h3>
+
+        <!-- Datos  -->
+        <div class="mb-6 p-4 bg-gradient-to-r from-primary/5 to-secondary/5 rounded-lg">
+          <h4 class="font-bold text-lg mb-3 flex items-center gap-2">
+            Datos del Usuario
+          </h4>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+            <div>
+              <span class="text-base-content/70">Nombre:</span>
+              <span class="font-semibold ml-2">{{ nombre }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/70">DNI:</span>
+              <span class="font-semibold ml-2">{{ dni }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/70">Hora Inicio:</span>
+              <span class="font-semibold ml-2">{{ f['horaInicio'].value }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/70">Hora Final:</span>
+              <span class="font-semibold ml-2">{{ f['horaFinal'].value }}</span>
+            </div>
+            <div>
+              <span class="text-base-content/70">Horas Totales:</span>
+              <span class="font-semibold ml-2">{{ horas.toFixed(2) }} h</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla  -->
+        <div class="overflow-x-auto rounded-lg border border-base-300 mb-6">
+          <table class="table table-zebra w-full">
+            <thead class="bg-gradient-to-r from-primary/10 to-secondary/10">
+            <tr>
+              <th>Fecha</th>
+              <th>Ciudad</th>
+              <th>KM</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let desp of desplazamientos">
+              <td>{{ desp.fecha }}</td>
+              <td>{{ desp.ciudad }}</td>
+              <td>{{ desp.km }} km</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Totales  -->
+        <div class="flex flex-col md:flex-row justify-center gap-4 mb-6">
+          <div class="bg-base-200 rounded-lg px-6 py-3 flex items-center gap-2">
+            <span class="font-semibold text-base">Kilómetros Totales:</span>
+            <span class="font-bold text-lg text-primary">{{ kmTotales }} km</span>
+          </div>
+          <div class="bg-base-200 rounded-lg px-6 py-3 flex items-center gap-2">
+            <span class="font-semibold text-base">Importe Total (0.23€/km):</span>
+            <span class="font-bold text-lg text-success">{{ importeTotal.toFixed(2) }} €</span>
+          </div>
+        </div>
+
+        <!-- Botones-->
+        <div class="modal-action gap-2">
+          <form method="dialog" class="flex gap-2">
+            <button type="submit"
+                    style="background-color: #570df8; color: white; padding: 10px 24px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer;">
+              Aceptar
+            </button>
+            <button type="submit"
+                    style="background-color: transparent; color: #570df8; padding: 10px 24px; border-radius: 8px; border: 2px solid #570df8; font-weight: 600; cursor: pointer;">
+              Cerrar
+            </button>
+          </form>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button>cerrar</button>
+      </form>
+    </dialog>
+  </div>
+</div>
